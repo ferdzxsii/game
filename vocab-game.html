@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>เกมคำศัพท์อังกฤษ</title>
+<meta name="claude:search" content="เกมคำศัพท์ภาษาอังกฤษ เลือกคำแปลไทยที่ถูกต้อง มีหมวดสัตว์ อาหาร โรงเรียน ท่องเที่ยว สลับโหมดไทยเป็นอังกฤษได้ มีปุ่มฟังเสียงอ่าน สรุปคำที่ตอบผิดท้ายเกม คล้ายแฟลชการ์ดและควิซ เล่นบนมือถือ">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eaf6f4;--card:#ffffff;--text:#16302d;--muted:#5d7a76;--line:#c3dcd8;--accent:#0b7a75;--accent-text:#fff;--ok:#2b8a3e;--okbg:#d3f2da;--bad:#c92a2a;--badbg:#ffe0e0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10201e;--card:#1a302d;--text:#e4f3f0;--muted:#97b5b0;--line:#2f4e4a;--accent:#4fd1c5;--accent-text:#08201d;--ok:#8ce99a;--okbg:#1f4a2b;--bad:#ffa8a8;--badbg:#522222}}
+:root[data-theme="dark"]{--bg:#10201e;--card:#1a302d;--text:#e4f3f0;--muted:#97b5b0;--line:#2f4e4a;--accent:#4fd1c5;--accent-text:#08201d;--ok:#8ce99a;--okbg:#1f4a2b;--bad:#ffa8a8;--badbg:#522222}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans Thai","Sarabun",system-ui,sans-serif}
+.scr{display:none;height:100%;max-width:480px;margin:0 auto;padding:16px;flex-direction:column;overflow-y:auto}
+.scr.show{display:flex}
+h1{font-size:32px;margin:8px 0 4px}
+p{color:var(--muted);margin:0 0 14px;line-height:1.5}
+h2{font-size:16px;margin:10px 0 8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{font:inherit;font-size:18px;padding:16px 8px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--text);line-height:1.3}
+.opt.on{border-color:var(--accent);background:var(--accent);color:var(--accent-text);font-weight:700}
+.big{font:inherit;font-size:20px;font-weight:700;padding:16px;border:0;border-radius:14px;background:var(--accent);color:var(--accent-text);width:100%;margin-top:18px}
+.hud{display:flex;justify-content:space-between;font-size:16px;color:var(--muted)}
+.hud b{color:var(--text)}
+.bar{height:8px;background:var(--line);border-radius:4px;margin:10px 0 0;overflow:hidden}
+#fill{height:100%;background:var(--accent);transition:width .3s}
+#q{text-align:center;padding:28px 0 20px}
+#w{font-size:44px;font-weight:700;word-break:break-word}
+#spk{font:inherit;margin-top:10px;border:2px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:6px 16px}
+#ch{display:grid;gap:10px;margin-top:auto;padding-bottom:8px}
+#ch button{font:inherit;font-size:20px;padding:18px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--text)}
+#ch button.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:700}
+#ch button.bad{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.res{text-align:center;margin:12px 0}
+.res .n{font-size:72px;font-weight:700;line-height:1}
+.miss{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 14px;margin-top:12px}
+.miss div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.miss div:last-child{border:0}
+</style>
+</head>
+<body>
+<div class="scr show" id="s1">
+  <h1>เกมคำศัพท์</h1>
+  <p>เลือกหมวดและโหมด แล้วตอบให้ถูกมากที่สุดใน 10 ข้อ</p>
+  <h2>หมวดคำศัพท์</h2>
+  <div class="grid" id="cats"></div>
+  <h2>โหมดการเล่น</h2>
+  <div class="grid" id="dirs"></div>
+  <button class="big" id="start">เริ่มเล่น</button>
+</div>
+<div class="scr" id="s2">
+  <div class="hud"><span>ข้อ <b id="no">1</b>/10</span><span>คะแนน <b id="sc">0</b></span></div>
+  <div class="bar"><div id="fill"></div></div>
+  <div id="q"><div id="w"></div><button id="spk" aria-label="ฟังเสียง">🔊 ฟังเสียง</button></div>
+  <div id="ch"></div>
+</div>
+<div class="scr" id="s3">
+  <div class="res"><div>คะแนนของคุณ</div><div class="n" id="fs"></div><div id="fm" style="color:var(--muted);margin-top:6px"></div></div>
+  <div id="ms"></div>
+  <button class="big" id="again">เล่นอีกครั้ง</button>
+  <button class="big" id="home" style="background:transparent;color:var(--text);border:2px solid var(--line);margin-top:10px">เลือกหมวดใหม่</button>
+</div>
+<script>
+(function(){
+var D={
+"สัตว์":["dog|สุนัข","cat|แมว","bird|นก","fish|ปลา","elephant|ช้าง","horse|ม้า","monkey|ลิง","rabbit|กระต่าย","tiger|เสือ","duck|เป็ด","cow|วัว","pig|หมู"],
+"อาหาร":["rice|ข้าว","water|น้ำ","egg|ไข่","bread|ขนมปัง","milk|นม","chicken|ไก่","fruit|ผลไม้","vegetable|ผัก","noodle|เส้นก๋วยเตี๋ยว","sugar|น้ำตาล","salt|เกลือ","coffee|กาแฟ"],
+"โรงเรียน":["book|หนังสือ","pen|ปากกา","teacher|ครู","student|นักเรียน","desk|โต๊ะเรียน","bag|กระเป๋า","school|โรงเรียน","homework|การบ้าน","exam|การสอบ","classroom|ห้องเรียน","pencil|ดินสอ","ruler|ไม้บรรทัด"],
+"ท่องเที่ยว":["airport|สนามบิน","ticket|ตั๋ว","hotel|โรงแรม","passport|หนังสือเดินทาง","map|แผนที่","beach|ชายหาด","luggage|กระเป๋าเดินทาง","taxi|แท็กซี่","station|สถานี","road|ถนน","tourist|นักท่องเที่ยว","market|ตลาด"],
+"ร่างกาย":["head|หัว","eye|ตา","ear|หู","nose|จมูก","mouth|ปาก","hand|มือ","foot|เท้า","arm|แขน","leg|ขา","hair|ผม","tooth|ฟัน","face|ใบหน้า","neck|คอ","back|หลัง","finger|นิ้วมือ","heart|หัวใจ","stomach|ท้อง","shoulder|ไหล่","knee|หัวเข่า","skin|ผิวหนัง"],
+"ครอบครัว":["father|พ่อ","mother|แม่","brother|พี่หรือน้องชาย","sister|พี่หรือน้องสาว","son|ลูกชาย","daughter|ลูกสาว","grandfather|ปู่หรือตา","grandmother|ย่าหรือยาย","uncle|ลุงหรืออา","aunt|ป้าหรือน้า","cousin|ลูกพี่ลูกน้อง","husband|สามี","wife|ภรรยา","baby|ทารก","friend|เพื่อน","neighbor|เพื่อนบ้าน","parents|พ่อแม่","family|ครอบครัว","child|เด็ก","adult|ผู้ใหญ่"],
+"บ้าน":["house|บ้าน","door|ประตู","window|หน้าต่าง","bed|เตียง","chair|เก้าอี้","table|โต๊ะ","kitchen|ครัว","bathroom|ห้องน้ำ","bedroom|ห้องนอน","roof|หลังคา","floor|พื้น","wall|ผนัง","lamp|โคมไฟ","key|กุญแจ","fan|พัดลม","refrigerator|ตู้เย็น","television|โทรทัศน์","pillow|หมอน","blanket|ผ้าห่ม","garden|สวน"],
+"เสื้อผ้า":["shirt|เสื้อเชิ้ต","pants|กางเกง","skirt|กระโปรง","dress|ชุดเดรส","shoes|รองเท้า","socks|ถุงเท้า","hat|หมวก","jacket|แจ็กเก็ต","uniform|เครื่องแบบ","glasses|แว่นตา","watch|นาฬิกาข้อมือ","belt|เข็มขัด","umbrella|ร่ม","ring|แหวน","scarf|ผ้าพันคอ","gloves|ถุงมือ","coat|เสื้อโค้ต","sandals|รองเท้าแตะ","pocket|กระเป๋าเสื้อ","button|กระดุม"],
+"อาชีพ":["doctor|หมอ","nurse|พยาบาล","farmer|เกษตรกร","driver|คนขับรถ","police|ตำรวจ","soldier|ทหาร","engineer|วิศวกร","chef|พ่อครัว","singer|นักร้อง","artist|ศิลปิน","lawyer|ทนายความ","pilot|นักบิน","dentist|ทันตแพทย์","fisherman|ชาวประมง","businessman|นักธุรกิจ","waiter|พนักงานเสิร์ฟ","builder|ช่างก่อสร้าง","scientist|นักวิทยาศาสตร์","actor|นักแสดง","vendor|พ่อค้าแม่ค้า"],
+"ธรรมชาติ":["sun|ดวงอาทิตย์","moon|ดวงจันทร์","star|ดาว","sky|ท้องฟ้า","cloud|เมฆ","rain|ฝน","wind|ลม","river|แม่น้ำ","mountain|ภูเขา","forest|ป่า","sea|ทะเล","tree|ต้นไม้","flower|ดอกไม้","grass|หญ้า","rock|หิน","island|เกาะ","storm|พายุ","fire|ไฟ","earth|โลก","snow|หิมะ"],
+"คำกริยา":["eat|กิน","drink|ดื่ม","sleep|นอน","walk|เดิน","run|วิ่ง","read|อ่าน","write|เขียน","speak|พูด","listen|ฟัง","look|มอง","buy|ซื้อ","sell|ขาย","open|เปิด","close|ปิด","sit|นั่ง","stand|ยืน","swim|ว่ายน้ำ","cook|ทำอาหาร","think|คิด","learn|เรียนรู้"],
+"คำคุณศัพท์":["big|ใหญ่","small|เล็ก","hot|ร้อน","cold|หนาว","new|ใหม่","old|เก่า","fast|เร็ว","slow|ช้า","happy|มีความสุข","sad|เศร้า","tired|เหนื่อย","hungry|หิว","beautiful|สวย","ugly|น่าเกลียด","easy|ง่าย","difficult|ยาก","clean|สะอาด","dirty|สกปรก","tall|สูง","strong|แข็งแรง"]
+};
+var ALL=[];Object.keys(D).forEach(function(k){D[k]=D[k].map(function(s){var p=s.split("|");return{en:p[0],th:p[1]}});ALL=ALL.concat(D[k])});
+var cat="ทุกหมวด",dir="en",$=function(i){return document.getElementById(i)};
+function show(id){["s1","s2","s3"].forEach(function(s){$(s).classList.toggle("show",s===id)})}
+function pool(){return cat==="ทุกหมวด"?ALL:D[cat]}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function mk(box,items,get,set,init){
+  items.forEach(function(it){
+    var b=document.createElement("button");b.className="opt"+(it.v===init?" on":"");b.textContent=it.t;
+    b.onclick=function(){set(it.v);[].forEach.call(box.children,function(x){x.classList.remove("on")});b.classList.add("on")};
+    box.appendChild(b)})}
+mk($("cats"),["ทุกหมวด"].concat(Object.keys(D)).map(function(k){return{v:k,t:k}}),0,function(v){cat=v},"ทุกหมวด");
+mk($("dirs"),[{v:"en",t:"อังกฤษ → ไทย"},{v:"th",t:"ไทย → อังกฤษ"}],0,function(v){dir=v},"en");
+var qs,i,score,miss,locked;
+function say(t){try{var u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function ask(){
+  var q=qs[i];locked=false;
+  $("no").textContent=i+1;$("fill").style.width=(i/10*100)+"%";
+  $("w").textContent=dir==="en"?q.en:q.th;
+  $("spk").style.display=dir==="en"?"":"none";
+  var others=shuffle(pool().filter(function(x){return x!==q})).slice(0,3);
+  var opts=shuffle(others.concat([q]));
+  var box=$("ch");box.innerHTML="";
+  opts.forEach(function(o){
+    var b=document.createElement("button");b.textContent=dir==="en"?o.th:o.en;
+    b.onclick=function(){pick(b,o===q,q)};box.appendChild(b);b._o=o});
+  if(dir==="en")say(q.en)}
+function pick(b,ok,q){
+  if(locked)return;locked=true;
+  if(ok){b.classList.add("ok");score++;$("sc").textContent=score}
+  else{b.classList.add("bad");miss.push(q);
+    [].forEach.call($("ch").children,function(x){if(x._o===q)x.classList.add("ok")})}
+  if(dir==="th")say(q.en);
+  setTimeout(function(){i++;if(i>=10)end();else ask()},ok?800:1600)}
+function end(){
+  $("fill").style.width="100%";$("fs").textContent=score+"/10";
+  $("fm").textContent=score>=9?"เก่งมาก!":score>=6?"ดีมาก ลองอีกรอบให้เต็ม":"ฝึกอีกนิดแล้วจะดีขึ้น";
+  var m=$("ms");m.innerHTML="";
+  if(miss.length){var h=document.createElement("h2");h.textContent="คำที่ควรทบทวน";m.appendChild(h);
+    var bx=document.createElement("div");bx.className="miss";
+    miss.forEach(function(q){var d=document.createElement("div");d.innerHTML="<b></b><span></span>";d.children[0].textContent=q.en;d.children[1].textContent=q.th;bx.appendChild(d)});
+    m.appendChild(bx)}
+  show("s3")}
+function go(){qs=shuffle(pool()).slice(0,10);i=0;score=0;miss=[];$("sc").textContent=0;show("s2");ask()}
+$("start").onclick=go;$("again").onclick=go;$("home").onclick=function(){show("s1")};
+$("spk").onclick=function(){say(qs[i].en)};
+})();
+</script>
+</body>
+</html>
